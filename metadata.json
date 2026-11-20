@@ -1,0 +1,8 @@
+{
+  "name": "CivicShield",
+  "description": "CivicShield — Smart Public Grievance & Complaint Management System (Report. Track. Resolve.)",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
