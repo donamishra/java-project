@@ -7,6 +7,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import type { CitizenServiceRequest } from '../../types/civic';
+import { apiFetch } from '../../utils/authSession';
 
 interface CitizenServiceRequestsProps {
   onSubmitted?: () => void;
@@ -54,7 +55,7 @@ export function CitizenServiceRequests({ onSubmitted }: CitizenServiceRequestsPr
         search,
         status: statusFilter,
       });
-      const res = await fetch(`/api/citizen/service-requests?${params.toString()}`, {
+      const res = await apiFetch(`/api/citizen/service-requests?${params.toString()}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -90,7 +91,7 @@ export function CitizenServiceRequests({ onSubmitted }: CitizenServiceRequestsPr
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/citizen/service-requests', {
+      const res = await apiFetch('/api/citizen/service-requests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

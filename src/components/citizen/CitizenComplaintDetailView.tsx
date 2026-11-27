@@ -3,7 +3,6 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
-  ExternalLink,
   FileText,
   MessageSquare,
   Paperclip,
@@ -13,6 +12,8 @@ import {
 } from 'lucide-react';
 import type { CitizenComplaintDetail, ComplaintStatus } from '../../types/civic';
 import { LocationPickerMap } from './LocationPickerMap';
+import { ProtectedAttachmentLink } from '../common/ProtectedAttachment';
+import { apiFetch } from '../../utils/authSession';
 
 interface CitizenComplaintDetailViewProps {
   complaintId: number;
@@ -69,7 +70,7 @@ export function CitizenComplaintDetailView({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/citizen/complaints/${complaintId}`, {
+      const res = await apiFetch(`/api/citizen/complaints/${complaintId}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -100,7 +101,7 @@ export function CitizenComplaintDetailView({
 
     setSendingMsg(true);
     try {
-      const res = await fetch(`/api/citizen/complaints/${complaintId}/messages`, {
+      const res = await apiFetch(`/api/citizen/complaints/${complaintId}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -142,7 +143,7 @@ export function CitizenComplaintDetailView({
 
     setUploadingEvidence(true);
     try {
-      const res = await fetch(`/api/citizen/complaints/${complaintId}/evidence`, {
+      const res = await apiFetch(`/api/citizen/complaints/${complaintId}/evidence`, {
         method: 'POST',
         credentials: 'include',
         body: fd,
@@ -170,7 +171,7 @@ export function CitizenComplaintDetailView({
     setActionToast(null);
     setSubmittingFeedback(true);
     try {
-      const res = await fetch(`/api/citizen/complaints/${complaintId}/feedback`, {
+      const res = await apiFetch(`/api/citizen/complaints/${complaintId}/feedback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -197,7 +198,7 @@ export function CitizenComplaintDetailView({
     setActionToast(null);
     setSubmittingTransition(true);
     try {
-      const res = await fetch(`/api/citizen/complaints/${complaintId}/close`, {
+      const res = await apiFetch(`/api/citizen/complaints/${complaintId}/close`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -229,7 +230,7 @@ export function CitizenComplaintDetailView({
 
     setSubmittingTransition(true);
     try {
-      const res = await fetch(`/api/citizen/complaints/${complaintId}/reopen`, {
+      const res = await apiFetch(`/api/citizen/complaints/${complaintId}/reopen`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -509,15 +510,12 @@ export function CitizenComplaintDetailView({
                         </p>
                       </div>
                     </div>
-                    <a
-                      href={`/api/attachments/${att.id}`}
-                      target="_blank"
-                      rel="noreferrer"
+                    <ProtectedAttachmentLink
+                      attachmentId={att.id}
+                      fileName={att.fileName}
+                      fileType={att.fileType}
                       className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline shrink-0"
-                    >
-                      <span>Open</span>
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </a>
+                    />
                   </li>
                 ))}
               </ul>

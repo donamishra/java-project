@@ -36,6 +36,7 @@ import { AdminOfficerManager } from './AdminOfficerManager';
 import { AdminAnalyticsReports } from './AdminAnalyticsReports';
 import { AdminServiceRequestManager } from './AdminServiceRequestManager';
 import { AdminNotificationCenter } from './AdminNotificationCenter';
+import { apiFetch } from '../../utils/authSession';
 
 type AdminTab =
   | 'dashboard'
@@ -143,8 +144,8 @@ export function AdminPanel({ user, onNavigate, onLogout }: AdminPanelProps) {
     setGlobalError(null);
     try {
       const [dashRes, lookRes] = await Promise.all([
-        fetch('/api/admin/dashboard', { credentials: 'include' }),
-        fetch('/api/admin/lookups', { credentials: 'include' }),
+        apiFetch('/api/admin/dashboard', { credentials: 'include' }),
+        apiFetch('/api/admin/lookups', { credentials: 'include' }),
       ]);
       const dashPayload = await dashRes.json();
       if (!dashRes.ok) {
@@ -176,7 +177,7 @@ export function AdminPanel({ user, onNavigate, onLogout }: AdminPanelProps) {
         page: String(compPage),
         pageSize: '10',
       });
-      const res = await fetch(`/api/admin/complaints?${params.toString()}`, {
+      const res = await apiFetch(`/api/admin/complaints?${params.toString()}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -206,7 +207,7 @@ export function AdminPanel({ user, onNavigate, onLogout }: AdminPanelProps) {
         page: String(logPage),
         pageSize: '20',
       });
-      const res = await fetch(`/api/admin/activity-logs?${params.toString()}`, {
+      const res = await apiFetch(`/api/admin/activity-logs?${params.toString()}`, {
         credentials: 'include',
       });
       const payload = await res.json();

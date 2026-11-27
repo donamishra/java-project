@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AdminDepartmentRow, AdminOfficerDetail, AdminOfficerRow } from '../../types/civic';
+import { apiFetch } from '../../utils/authSession';
 
 interface AdminOfficerManagerProps {
   onToast: (message: string) => void;
@@ -64,8 +65,8 @@ export function AdminOfficerManager({
         status: statusFilter,
       });
       const [offRes, deptRes] = await Promise.all([
-        fetch(`/api/admin/officers?${params.toString()}`, { credentials: 'include' }),
-        fetch('/api/admin/departments', { credentials: 'include' }),
+        apiFetch(`/api/admin/officers?${params.toString()}`, { credentials: 'include' }),
+        apiFetch('/api/admin/departments', { credentials: 'include' }),
       ]);
       const offPayload = await offRes.json();
       if (!offRes.ok) {
@@ -92,7 +93,7 @@ export function AdminOfficerManager({
     setDetailLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/officers/${officerId}`, { credentials: 'include' });
+      const res = await apiFetch(`/api/admin/officers/${officerId}`, { credentials: 'include' });
       const payload = await res.json();
       if (!res.ok) {
         setError(payload.error || 'Unable to load officer profile.');
@@ -152,7 +153,7 @@ export function AdminOfficerManager({
     setError(null);
     try {
       if (modalMode === 'create') {
-        const res = await fetch('/api/admin/officers', {
+        const res = await apiFetch('/api/admin/officers', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
@@ -174,7 +175,7 @@ export function AdminOfficerManager({
         }
         onToast(`Officer account created for ${fullName.trim()}.`);
       } else if (modalMode === 'edit' && targetOfficer) {
-        const res = await fetch(`/api/admin/officers/${targetOfficer.id}`, {
+        const res = await apiFetch(`/api/admin/officers/${targetOfficer.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
@@ -220,7 +221,7 @@ export function AdminOfficerManager({
     setError(null);
     try {
       const nextActive = !targetOfficer.active;
-      const res = await fetch(`/api/admin/officers/${targetOfficer.id}/status`, {
+      const res = await apiFetch(`/api/admin/officers/${targetOfficer.id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

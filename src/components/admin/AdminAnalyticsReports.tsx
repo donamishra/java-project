@@ -29,6 +29,7 @@ import type {
 } from '../../types/civic';
 import { AdminCharts } from './AdminCharts';
 import { AdminIncidentMap } from './AdminIncidentMap';
+import { apiFetch } from '../../utils/authSession';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
@@ -95,7 +96,7 @@ export function AdminAnalyticsReports({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/admin/analytics', { credentials: 'include' });
+      const res = await apiFetch('/api/admin/analytics', { credentials: 'include' });
       const payload = await res.json();
       if (!res.ok) {
         setError(payload.error || 'Unable to load analytics metrics.');
@@ -115,7 +116,7 @@ export function AdminAnalyticsReports({
         search: fbSearch,
         rating: fbRating,
       });
-      const res = await fetch(`/api/admin/feedback?${params.toString()}`, {
+      const res = await apiFetch(`/api/admin/feedback?${params.toString()}`, {
         credentials: 'include',
       });
       if (res.ok) {
@@ -136,7 +137,7 @@ export function AdminAnalyticsReports({
         category: repCategory,
         departmentId: repDept,
       });
-      const res = await fetch(`/api/admin/reports/data?${params.toString()}`, {
+      const res = await apiFetch(`/api/admin/reports/data?${params.toString()}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -217,7 +218,7 @@ export function AdminAnalyticsReports({
 
   async function recordExportAudit(format: 'PDF' | 'EXCEL', recordCount: number) {
     try {
-      await fetch('/api/admin/reports/audit', {
+      await apiFetch('/api/admin/reports/audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

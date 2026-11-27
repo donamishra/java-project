@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, Search, Wrench } from 'lucide-react';
 import type { AdminServiceRequestsResponse, ServiceRequestStatus } from '../../types/civic';
+import { apiFetch } from '../../utils/authSession';
 
 interface AdminServiceRequestManagerProps {
   onToast: (message: string) => void;
@@ -44,7 +45,7 @@ export function AdminServiceRequestManager({
         search,
         status: statusFilter,
       });
-      const res = await fetch(`/api/admin/service-requests?${params.toString()}`, {
+      const res = await apiFetch(`/api/admin/service-requests?${params.toString()}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -68,7 +69,7 @@ export function AdminServiceRequestManager({
     setUpdatingId(id);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/service-requests/${id}/status`, {
+      const res = await apiFetch(`/api/admin/service-requests/${id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

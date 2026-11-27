@@ -19,6 +19,7 @@ import type {
   OfficerDashboardData,
 } from '../../types/civic';
 import { OfficerComplaintDetailView } from './OfficerComplaintDetail';
+import { apiFetch } from '../../utils/authSession';
 
 type OfficerTab = 'dashboard' | 'complaints' | 'detail';
 
@@ -58,7 +59,7 @@ export function OfficerPanel({ user, onNavigate, onLogout }: OfficerPanelProps) 
     setDashLoading(true);
     setGlobalError(null);
     try {
-      const res = await fetch('/api/officer/dashboard', { credentials: 'include' });
+      const res = await apiFetch('/api/officer/dashboard', { credentials: 'include' });
       const payload = await res.json();
       if (!res.ok) {
         setGlobalError(payload.error || 'Unable to load officer dashboard.');
@@ -82,7 +83,7 @@ export function OfficerPanel({ user, onNavigate, onLogout }: OfficerPanelProps) 
         priority: priorityFilter,
         sort,
       });
-      const res = await fetch(`/api/officer/complaints?${params.toString()}`, {
+      const res = await apiFetch(`/api/officer/complaints?${params.toString()}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -115,7 +116,7 @@ export function OfficerPanel({ user, onNavigate, onLogout }: OfficerPanelProps) 
 
   async function markNotificationRead(id: number) {
     try {
-      await fetch(`/api/officer/notifications/${id}/read`, {
+      await apiFetch(`/api/officer/notifications/${id}/read`, {
         method: 'PATCH',
         credentials: 'include',
       });

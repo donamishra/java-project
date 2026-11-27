@@ -29,6 +29,7 @@ import { CitizenStatusChart } from './CitizenStatusChart';
 import { SubmitComplaintForm } from './SubmitComplaintForm';
 import { CitizenComplaintDetailView } from './CitizenComplaintDetailView';
 import { CitizenServiceRequests } from './CitizenServiceRequests';
+import { apiFetch, setSessionToken } from '../../utils/authSession';
 
 type CitizenTab =
   | 'dashboard'
@@ -135,7 +136,7 @@ export function CitizenPanel({
     setDashLoading(true);
     setGlobalError(null);
     try {
-      const res = await fetch('/api/citizen/dashboard', { credentials: 'include' });
+      const res = await apiFetch('/api/citizen/dashboard', { credentials: 'include' });
       const payload = await res.json();
       if (!res.ok) {
         setGlobalError(payload.error || 'Unable to load dashboard.');
@@ -160,7 +161,7 @@ export function CitizenPanel({
         priority: filterPriority,
         sort: sortOrder,
       });
-      const res = await fetch(`/api/citizen/complaints?${params.toString()}`, {
+      const res = await apiFetch(`/api/citizen/complaints?${params.toString()}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -184,8 +185,8 @@ export function CitizenPanel({
         messageType: msgTypeFilter,
       });
       const [msgRes, compRes] = await Promise.all([
-        fetch(`/api/citizen/messages?${msgParams.toString()}`, { credentials: 'include' }),
-        fetch('/api/citizen/complaints', { credentials: 'include' }),
+        apiFetch(`/api/citizen/messages?${msgParams.toString()}`, { credentials: 'include' }),
+        apiFetch('/api/citizen/complaints', { credentials: 'include' }),
       ]);
       if (msgRes.ok) {
         const d = await msgRes.json();
@@ -204,7 +205,7 @@ export function CitizenPanel({
 
   const loadNotifications = useCallback(async () => {
     try {
-      const res = await fetch('/api/citizen/notifications', { credentials: 'include' });
+      const res = await apiFetch('/api/citizen/notifications', { credentials: 'include' });
       if (res.ok) {
         const d = await res.json();
         setNotifications((d.notifications || []) as CitizenNotificationItem[]);
@@ -230,7 +231,7 @@ export function CitizenPanel({
   }
 
   async function handleMarkRead(id: number) {
-    await fetch(`/api/citizen/notifications/${id}/read`, {
+    await apiFetch(`/api/citizen/notifications/${id}/read`, {
       method: 'PATCH',
       credentials: 'include',
     });
@@ -238,7 +239,7 @@ export function CitizenPanel({
   }
 
   async function handleMarkAllRead() {
-    await fetch('/api/citizen/notifications/read-all', {
+    await apiFetch('/api/citizen/notifications/read-all', {
       method: 'POST',
       credentials: 'include',
     });
@@ -257,7 +258,7 @@ export function CitizenPanel({
 
     setSendingMsg(true);
     try {
-      const res = await fetch('/api/citizen/messages', {
+      const res = await apiFetch('/api/citizen/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -290,7 +291,7 @@ export function CitizenPanel({
     setProfileStatus(null);
     setSavingProfile(true);
     try {
-      const res = await fetch('/api/citizen/profile', {
+      const res = await apiFetch('/api/citizen/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -316,7 +317,7 @@ export function CitizenPanel({
     setPwdStatus(null);
     setSavingPwd(true);
     try {
-      const res = await fetch('/api/citizen/change-password', {
+      const res = await apiFetch('/api/citizen/change-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -326,6 +327,9 @@ export function CitizenPanel({
       if (!res.ok) {
         setGlobalError(payload.error || 'Unable to update password.');
         return;
+      }
+      if (typeof payload.sessionToken === 'string') {
+        setSessionToken(payload.sessionToken);
       }
       setPwdForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setPwdStatus('Password changed securely.');

@@ -9,6 +9,7 @@ import { db, initializeDatabase } from './server/db.ts';
 import {
   clearSessionCookie,
   createSession,
+  extractSessionToken,
   hashPassword,
   hashToken,
   requireAuth,
@@ -27,6 +28,7 @@ import { UPLOAD_DIR } from './server/uploads.ts';
 initializeDatabase();
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT) || 3000;
 
 // Top-level body & cookie parsing middleware mounted strictly before any route handlers
@@ -412,6 +414,7 @@ app.post('/api/auth/register', async (req: Request, res: Response) => {
 
     res.status(201).json({
       user: { ...user, active: Boolean(user.active) },
+      sessionToken: rawToken,
       redirectTo: '/citizen/dashboard',
     });
   } catch (err) {
@@ -522,6 +525,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
         active: true,
         createdAt: row.createdAt,
       },
+      sessionToken: rawToken,
       redirectTo,
     });
   } catch (err) {
@@ -533,8 +537,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
 // 3. Logout
 app.post('/api/auth/logout', (req: AuthRequest, res: Response) => {
   try {
-    const rawToken =
-      typeof req.cookies?.civicshield_session === 'string' ? req.cookies.civicshield_session : '';
+    const rawToken = extractSessionToken(req);
     if (rawToken) {
       const tokenHash = hashToken(rawToken);
       const sess = db

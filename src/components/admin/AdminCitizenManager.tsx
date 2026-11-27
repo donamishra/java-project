@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { AlertCircle, ArrowLeft, Search, ShieldAlert, ShieldCheck, Star } from 'lucide-react';
 import type { AdminCitizenDetail, AdminCitizenRow } from '../../types/civic';
+import { apiFetch } from '../../utils/authSession';
 
 interface AdminCitizenManagerProps {
   initialCitizenId?: number | null;
@@ -34,7 +35,7 @@ export function AdminCitizenManager({
     setError(null);
     try {
       const params = new URLSearchParams({ search, status: statusFilter });
-      const res = await fetch(`/api/admin/citizens?${params.toString()}`, {
+      const res = await apiFetch(`/api/admin/citizens?${params.toString()}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -54,7 +55,7 @@ export function AdminCitizenManager({
     setDetailLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/citizens/${citizenId}`, {
+      const res = await apiFetch(`/api/admin/citizens/${citizenId}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -91,7 +92,7 @@ export function AdminCitizenManager({
     setSubmittingToggle(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/citizens/${selectedDetail.citizen.id}/status`, {
+      const res = await apiFetch(`/api/admin/citizens/${selectedDetail.citizen.id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

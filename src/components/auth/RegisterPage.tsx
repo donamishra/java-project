@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { AlertCircle, ArrowLeft, Eye, EyeOff, ShieldCheck, UserPlus } from 'lucide-react';
 import type { AppRoute, AuthUser } from '../../types/civic';
+import { setSessionToken } from '../../utils/authSession';
 
 interface RegisterPageProps {
   onNavigate: (route: AppRoute) => void;
@@ -99,6 +100,9 @@ export function RegisterPage({ onNavigate, onAuthSuccess }: RegisterPageProps) {
         return;
       }
 
+      if (typeof payload.sessionToken === 'string') {
+        setSessionToken(payload.sessionToken);
+      }
       onAuthSuccess(payload.user as AuthUser, payload.redirectTo as AppRoute);
     } catch {
       setError('Network error while creating your account. Please retry.');

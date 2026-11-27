@@ -3,7 +3,6 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
-  ExternalLink,
   FileText,
   Lock,
   MessageSquare,
@@ -22,6 +21,11 @@ import type {
   ComplaintStatus,
 } from '../../types/civic';
 import { LocationPickerMap } from '../citizen/LocationPickerMap';
+import {
+  ProtectedAttachmentImage,
+  ProtectedAttachmentLink,
+} from '../common/ProtectedAttachment';
+import { apiFetch } from '../../utils/authSession';
 
 interface AdminComplaintDetailProps {
   complaintId: number;
@@ -83,7 +87,7 @@ export function AdminComplaintDetailView({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/complaints/${complaintId}`, {
+      const res = await apiFetch(`/api/admin/complaints/${complaintId}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -119,7 +123,7 @@ export function AdminComplaintDetailView({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -846,18 +850,18 @@ export function AdminComplaintDetailView({
                   className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2"
                 >
                   {att.fileType.startsWith('image/') ? (
-                    <a
-                      href={`/api/attachments/${att.id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="block overflow-hidden rounded border border-slate-200 bg-white"
+                    <ProtectedAttachmentLink
+                      attachmentId={att.id}
+                      fileName={att.fileName}
+                      fileType={att.fileType}
+                      className="block w-full overflow-hidden rounded border border-slate-200 bg-white"
                     >
-                      <img
-                        src={`/api/attachments/${att.id}`}
+                      <ProtectedAttachmentImage
+                        attachmentId={att.id}
                         alt={att.fileName}
                         className="h-32 w-full object-cover"
                       />
-                    </a>
+                    </ProtectedAttachmentLink>
                   ) : (
                     <div className="flex h-20 items-center justify-center rounded border border-slate-200 bg-white">
                       <FileText className="h-7 w-7 text-slate-400" aria-hidden="true" />
@@ -870,15 +874,12 @@ export function AdminComplaintDetailView({
                         {att.fileRole} · {att.uploadedByRole}
                       </p>
                     </div>
-                    <a
-                      href={`/api/attachments/${att.id}`}
-                      target="_blank"
-                      rel="noreferrer"
+                    <ProtectedAttachmentLink
+                      attachmentId={att.id}
+                      fileName={att.fileName}
+                      fileType={att.fileType}
                       className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline shrink-0"
-                    >
-                      <span>Open</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
+                    />
                   </div>
                 </div>
               ))}
@@ -902,18 +903,18 @@ export function AdminComplaintDetailView({
                     className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-2.5 space-y-2 text-xs text-emerald-950"
                   >
                     {att.fileType.startsWith('image/') && (
-                      <a
-                        href={`/api/attachments/${att.id}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block overflow-hidden rounded border border-emerald-200 bg-white"
+                      <ProtectedAttachmentLink
+                        attachmentId={att.id}
+                        fileName={att.fileName}
+                        fileType={att.fileType}
+                        className="block w-full overflow-hidden rounded border border-emerald-200 bg-white"
                       >
-                        <img
-                          src={`/api/attachments/${att.id}`}
+                        <ProtectedAttachmentImage
+                          attachmentId={att.id}
                           alt={att.fileName}
                           className="h-28 w-full object-cover"
                         />
-                      </a>
+                      </ProtectedAttachmentLink>
                     )}
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
@@ -922,15 +923,12 @@ export function AdminComplaintDetailView({
                           {att.fileRole} · {att.uploadedByName}
                         </p>
                       </div>
-                      <a
-                        href={`/api/attachments/${att.id}`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <ProtectedAttachmentLink
+                        attachmentId={att.id}
+                        fileName={att.fileName}
+                        fileType={att.fileType}
                         className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline shrink-0"
-                      >
-                        <span>Open</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
+                      />
                     </div>
                   </div>
                 ))}

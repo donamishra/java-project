@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, Bell, CheckCheck, ExternalLink } from 'lucide-react';
 import type { AdminNotificationData, CitizenNotificationItem } from '../../types/civic';
+import { apiFetch } from '../../utils/authSession';
 
 interface AdminNotificationCenterProps {
   onOpenComplaint: (complaintId: number) => void;
@@ -21,7 +22,7 @@ export function AdminNotificationCenter({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/notifications?unreadOnly=${unreadOnly ? 'true' : 'false'}`, {
+      const res = await apiFetch(`/api/admin/notifications?unreadOnly=${unreadOnly ? 'true' : 'false'}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -45,7 +46,7 @@ export function AdminNotificationCenter({
 
   async function markRead(id: number) {
     try {
-      const res = await fetch(`/api/admin/notifications/${id}/read`, {
+      const res = await apiFetch(`/api/admin/notifications/${id}/read`, {
         method: 'PATCH',
         credentials: 'include',
       });
@@ -60,7 +61,7 @@ export function AdminNotificationCenter({
 
   async function markAllRead() {
     try {
-      const res = await fetch('/api/admin/notifications/read-all', {
+      const res = await apiFetch('/api/admin/notifications/read-all', {
         method: 'POST',
         credentials: 'include',
       });

@@ -11,6 +11,8 @@ import {
   Star,
 } from 'lucide-react';
 import type { AdminCommunicationDetail, AdminCommunicationItem } from '../../types/civic';
+import { ProtectedAttachmentLink } from '../common/ProtectedAttachment';
+import { apiFetch } from '../../utils/authSession';
 
 interface AdminCommunicationCenterProps {
   onToast: (message: string) => void;
@@ -65,7 +67,7 @@ export function AdminCommunicationCenter({
     setError(null);
     try {
       const params = new URLSearchParams({ filter, search });
-      const res = await fetch(`/api/admin/communications?${params.toString()}`, {
+      const res = await apiFetch(`/api/admin/communications?${params.toString()}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -87,7 +89,7 @@ export function AdminCommunicationCenter({
       setDetailLoading(true);
       setError(null);
       try {
-        const res = await fetch(`/api/admin/communications/${source}/${sourceId}`, {
+        const res = await apiFetch(`/api/admin/communications/${source}/${sourceId}`, {
           credentials: 'include',
         });
         const payload = await res.json();
@@ -118,7 +120,7 @@ export function AdminCommunicationCenter({
 
   async function handleMarkRead() {
     if (!selected) return;
-    const res = await fetch(
+    const res = await apiFetch(
       `/api/admin/communications/${selected.source}/${selected.sourceId}/read`,
       { method: 'PATCH', credentials: 'include' }
     );
@@ -139,7 +141,7 @@ export function AdminCommunicationCenter({
     setSendingReply(true);
     setError(null);
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `/api/admin/communications/${selected.source}/${selected.sourceId}/reply`,
         {
           method: 'POST',
@@ -169,7 +171,7 @@ export function AdminCommunicationCenter({
 
   async function handleServiceStatusUpdate(status: string) {
     if (!selected || selected.source !== 'SERVICE_REQUEST') return;
-    const res = await fetch(`/api/admin/service-requests/${selected.sourceId}/status`, {
+    const res = await apiFetch(`/api/admin/service-requests/${selected.sourceId}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
@@ -450,16 +452,16 @@ export function AdminCommunicationCenter({
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {detail.attachments.map((att) => (
-                      <a
+                      <ProtectedAttachmentLink
                         key={att.id}
-                        href={`/api/attachments/${att.id}`}
-                        target="_blank"
-                        rel="noreferrer"
+                        attachmentId={att.id}
+                        fileName={att.fileName}
+                        fileType={att.fileType}
                         className="inline-flex items-center gap-1.5 rounded border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 hover:bg-slate-100"
                       >
                         <span>{att.fileName}</span>
                         <ExternalLink className="h-3 w-3 text-teal-700" />
-                      </a>
+                      </ProtectedAttachmentLink>
                     ))}
                   </div>
                 </div>

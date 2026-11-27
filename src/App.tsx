@@ -6,6 +6,7 @@ import { LoginPage } from './components/auth/LoginPage';
 import { RegisterPage } from './components/auth/RegisterPage';
 import { ForgotPasswordPage } from './components/auth/ForgotPasswordPage';
 import { RoleDashboardShell } from './components/dashboards/RoleDashboardShell';
+import { apiFetch, clearSessionToken } from './utils/authSession';
 
 const VALID_ROUTES = new Set<AppRoute>([
   '/',
@@ -63,8 +64,9 @@ export default function App() {
     let cancelled = false;
     async function hydrateSession() {
       try {
-        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        const res = await apiFetch('/api/auth/me', { credentials: 'include' });
         if (!res.ok) {
+          clearSessionToken();
           if (!cancelled) setUser(null);
           return;
         }
@@ -105,11 +107,12 @@ export default function App() {
 
   async function handleLogout() {
     try {
-      await fetch('/api/auth/logout', {
+      await apiFetch('/api/auth/logout', {
         method: 'POST',
         credentials: 'include',
       });
     } finally {
+      clearSessionToken();
       setUser(null);
       navigate('/login');
     }

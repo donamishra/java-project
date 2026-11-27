@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AdminDepartmentRow } from '../../types/civic';
+import { apiFetch } from '../../utils/authSession';
 
 interface AdminDepartmentManagerProps {
   onToast: (message: string) => void;
@@ -45,7 +46,7 @@ export function AdminDepartmentManager({
         search,
         status: statusFilter,
       });
-      const res = await fetch(`/api/admin/departments?${params.toString()}`, {
+      const res = await apiFetch(`/api/admin/departments?${params.toString()}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -99,7 +100,7 @@ export function AdminDepartmentManager({
           : '/api/admin/departments';
       const method = modalMode === 'edit' ? 'PUT' : 'POST';
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -135,7 +136,7 @@ export function AdminDepartmentManager({
     setError(null);
     try {
       const nextActive = !dept.active;
-      const res = await fetch(`/api/admin/departments/${dept.id}/status`, {
+      const res = await apiFetch(`/api/admin/departments/${dept.id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

@@ -69,10 +69,36 @@ export function revokeAllUserSessions(userId: number): void {
 
 function isRequestHttps(req: Request): boolean {
   const forwardedProto = req.headers['x-forwarded-proto'];
-  if (typeof forwardedProto === 'string') {
-    return forwardedProto.split(',')[0].trim() === 'https';
+  if (typeof forwardedProto === 'string' && forwardedProto.split(',')[0].trim() === 'https') {
+    return true;
   }
-  return req.secure;
+  if (req.secure) {
+    return true;
+  }
+  const origin = req.headers.origin;
+  if (typeof origin === 'string' && origin.startsWith('https://')) {
+    return true;
+  }
+  const referer = req.headers.referer;
+  if (typeof referer === 'string' && referer.startsWith('https://')) {
+    return true;
+  }
+  return false;
+}
+
+export function extractSessionToken(req: Request): string {
+  const cookieToken = req.cookies?.[SESSION_COOKIE_NAME];
+  if (typeof cookieToken === 'string' && cookieToken.trim()) {
+    return cookieToken.trim();
+  }
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const bearer = authHeader.slice(7).trim();
+    if (bearer) {
+      return bearer;
+    }
+  }
+  return '';
 }
 
 export function setSessionCookie(req: Request, res: Response, rawToken: string): void {
@@ -97,10 +123,7 @@ export function clearSessionCookie(req: Request, res: Response): void {
 }
 
 export function requireAuth(req: AuthRequest, res: Response, next: NextFunction): void {
-  const rawToken =
-    typeof req.cookies?.[SESSION_COOKIE_NAME] === 'string'
-      ? req.cookies[SESSION_COOKIE_NAME]
-      : '';
+  const rawToken = extractSessionToken(req);
 
   if (!rawToken) {
     res.status(401).json({ error: 'Authentication required. Please sign in.' });

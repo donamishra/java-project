@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   Camera,
   CheckCircle2,
-  ExternalLink,
   FileText,
   MessageSquare,
   Paperclip,
@@ -14,6 +13,11 @@ import {
 } from 'lucide-react';
 import type { OfficerComplaintDetail } from '../../types/civic';
 import { LocationPickerMap } from '../citizen/LocationPickerMap';
+import {
+  ProtectedAttachmentImage,
+  ProtectedAttachmentLink,
+} from '../common/ProtectedAttachment';
+import { apiFetch } from '../../utils/authSession';
 
 interface OfficerComplaintDetailProps {
   complaintId: number;
@@ -51,7 +55,7 @@ export function OfficerComplaintDetailView({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/officer/complaints/${complaintId}`, {
+      const res = await apiFetch(`/api/officer/complaints/${complaintId}`, {
         credentials: 'include',
       });
       const payload = await res.json();
@@ -75,7 +79,7 @@ export function OfficerComplaintDetailView({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/officer/complaints/${complaintId}/accept`, {
+      const res = await apiFetch(`/api/officer/complaints/${complaintId}/accept`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -106,7 +110,7 @@ export function OfficerComplaintDetailView({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/officer/complaints/${complaintId}/progress`, {
+      const res = await apiFetch(`/api/officer/complaints/${complaintId}/progress`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -147,7 +151,7 @@ export function OfficerComplaintDetailView({
         formData.append('files', file);
       }
 
-      const res = await fetch(`/api/officer/complaints/${complaintId}/attachments`, {
+      const res = await apiFetch(`/api/officer/complaints/${complaintId}/attachments`, {
         method: 'POST',
         credentials: 'include',
         body: formData,
@@ -185,7 +189,7 @@ export function OfficerComplaintDetailView({
         formData.append('files', file);
       }
 
-      const res = await fetch(`/api/officer/complaints/${complaintId}/resolve`, {
+      const res = await apiFetch(`/api/officer/complaints/${complaintId}/resolve`, {
         method: 'POST',
         credentials: 'include',
         body: formData,
@@ -591,18 +595,18 @@ export function OfficerComplaintDetailView({
                     className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2"
                   >
                     {att.fileType.startsWith('image/') ? (
-                      <a
-                        href={`/api/attachments/${att.id}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block overflow-hidden rounded border border-slate-200 bg-white"
+                      <ProtectedAttachmentLink
+                        attachmentId={att.id}
+                        fileName={att.fileName}
+                        fileType={att.fileType}
+                        className="block w-full overflow-hidden rounded border border-slate-200 bg-white"
                       >
-                        <img
-                          src={`/api/attachments/${att.id}`}
+                        <ProtectedAttachmentImage
+                          attachmentId={att.id}
                           alt={att.fileName}
                           className="h-28 w-full object-cover"
                         />
-                      </a>
+                      </ProtectedAttachmentLink>
                     ) : (
                       <div className="flex h-20 items-center justify-center rounded border border-slate-200 bg-white">
                         <FileText className="h-7 w-7 text-slate-400" aria-hidden="true" />
@@ -610,15 +614,12 @@ export function OfficerComplaintDetailView({
                     )}
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="truncate font-medium text-slate-800">{att.fileName}</span>
-                      <a
-                        href={`/api/attachments/${att.id}`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <ProtectedAttachmentLink
+                        attachmentId={att.id}
+                        fileName={att.fileName}
+                        fileType={att.fileType}
                         className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline shrink-0"
-                      >
-                        <span>Open</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
+                      />
                     </div>
                   </div>
                 ))}
@@ -640,33 +641,30 @@ export function OfficerComplaintDetailView({
                     className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 space-y-2"
                   >
                     {att.fileType.startsWith('image/') && (
-                      <a
-                        href={`/api/attachments/${att.id}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="block overflow-hidden rounded border border-emerald-200 bg-white"
+                      <ProtectedAttachmentLink
+                        attachmentId={att.id}
+                        fileName={att.fileName}
+                        fileType={att.fileType}
+                        className="block w-full overflow-hidden rounded border border-emerald-200 bg-white"
                       >
-                        <img
-                          src={`/api/attachments/${att.id}`}
+                        <ProtectedAttachmentImage
+                          attachmentId={att.id}
                           alt={att.fileName}
                           className="h-28 w-full object-cover"
                         />
-                      </a>
+                      </ProtectedAttachmentLink>
                     )}
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <div className="min-w-0">
                         <p className="truncate font-medium text-slate-900">{att.fileName}</p>
                         <p className="text-[11px] text-emerald-800">{att.fileRole}</p>
                       </div>
-                      <a
-                        href={`/api/attachments/${att.id}`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <ProtectedAttachmentLink
+                        attachmentId={att.id}
+                        fileName={att.fileName}
+                        fileType={att.fileType}
                         className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline shrink-0"
-                      >
-                        <span>Open</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
+                      />
                     </div>
                   </div>
                 ))}

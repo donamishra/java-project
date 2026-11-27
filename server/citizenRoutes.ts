@@ -1191,7 +1191,7 @@ citizenRouter.post('/change-password', async (req: AuthRequest, res: Response) =
     const { rawToken } = createSession(userId);
     setSessionCookie(req, res, rawToken);
 
-    res.json({ success: true, message: 'Password updated successfully.' });
+    res.json({ success: true, sessionToken: rawToken, message: 'Password updated successfully.' });
   } catch (err) {
     console.error('Change password error:', err);
     res.status(500).json({ error: 'Unable to update password.' });

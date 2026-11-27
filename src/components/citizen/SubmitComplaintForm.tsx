@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { AlertCircle, CheckCircle2, FileUp, MapPin, Send } from 'lucide-react';
 import type { AuthUser, ComplaintPriority } from '../../types/civic';
 import { LocationPickerMap } from './LocationPickerMap';
+import { apiFetch } from '../../utils/authSession';
 
 interface SubmitComplaintFormProps {
   user: AuthUser;
@@ -107,7 +108,7 @@ export function SubmitComplaintForm({ user, onSubmitted }: SubmitComplaintFormPr
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/citizen/complaints', {
+      const res = await apiFetch('/api/citizen/complaints', {
         method: 'POST',
         credentials: 'include',
         body: formData,
