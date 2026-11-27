@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { AlertCircle, CheckCircle2, Clock, Search } from 'lucide-react';
 import type { ComplaintStatus, TrackComplaintResponse } from '../types/civic';
+import { apiFetch } from '../utils/authSession';
 
 const WORKFLOW_STAGES: ComplaintStatus[] = [
   'SUBMITTED',
@@ -50,7 +51,7 @@ export function PublicTracker() {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(`/api/public/track/${encodeURIComponent(trimmed)}`);
+      const response = await apiFetch(`/api/public/track/${encodeURIComponent(trimmed)}`);
       const payload = await response.json();
       if (!response.ok) {
         setResult(null);

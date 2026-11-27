@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ExternalLink, MapPin } from 'lucide-react';
 import type { MapComplaintPoint } from '../../types/civic';
+import { attachCivicMapLayers } from '../../utils/offlineMapLayer';
 
 interface AdminIncidentMapProps {
   points: MapComplaintPoint[];
@@ -41,10 +42,7 @@ export function AdminIncidentMap({ points, onOpenComplaint }: AdminIncidentMapPr
       scrollWheelZoom: false,
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19,
-    }).addTo(map);
+    attachCivicMapLayers(map);
 
     const group = L.layerGroup().addTo(map);
     mapRef.current = map;

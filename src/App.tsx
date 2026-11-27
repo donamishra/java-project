@@ -6,6 +6,7 @@ import { LoginPage } from './components/auth/LoginPage';
 import { RegisterPage } from './components/auth/RegisterPage';
 import { ForgotPasswordPage } from './components/auth/ForgotPasswordPage';
 import { RoleDashboardShell } from './components/dashboards/RoleDashboardShell';
+import { OfflineIndicator } from './components/common/PWAStatusAndInstall';
 import { apiFetch, clearSessionToken } from './utils/authSession';
 
 const VALID_ROUTES = new Set<AppRoute>([
@@ -118,33 +119,36 @@ export default function App() {
     }
   }
 
+  let content = (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <Navbar user={user} onNavigate={navigate} />
+      <LandingPage
+        onOpenPortalModal={() =>
+          navigate(user ? getDashboardRouteForRole(user.role) : '/register')
+        }
+      />
+    </div>
+  );
+
   if (authChecking && isProtectedRoute(route)) {
-    return (
+    content = (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-600">
         Verifying session...
       </div>
     );
-  }
-
-  if (route === '/login') {
-    return <LoginPage onNavigate={navigate} onAuthSuccess={handleAuthSuccess} />;
-  }
-
-  if (route === '/register') {
-    return <RegisterPage onNavigate={navigate} onAuthSuccess={handleAuthSuccess} />;
-  }
-
-  if (route === '/forgot-password') {
-    return <ForgotPasswordPage onNavigate={navigate} />;
-  }
-
-  if (
+  } else if (route === '/login') {
+    content = <LoginPage onNavigate={navigate} onAuthSuccess={handleAuthSuccess} />;
+  } else if (route === '/register') {
+    content = <RegisterPage onNavigate={navigate} onAuthSuccess={handleAuthSuccess} />;
+  } else if (route === '/forgot-password') {
+    content = <ForgotPasswordPage onNavigate={navigate} />;
+  } else if (
     user &&
     (route === '/citizen/dashboard' ||
       route === '/officer/dashboard' ||
       route === '/admin/dashboard')
   ) {
-    return (
+    content = (
       <RoleDashboardShell
         user={user}
         requestedRoute={route}
@@ -156,13 +160,9 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Navbar user={user} onNavigate={navigate} />
-      <LandingPage
-        onOpenPortalModal={() =>
-          navigate(user ? getDashboardRouteForRole(user.role) : '/register')
-        }
-      />
-    </div>
+    <>
+      {content}
+      <OfflineIndicator />
+    </>
   );
 }

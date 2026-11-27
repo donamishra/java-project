@@ -1,4 +1,7 @@
+import { handleStaticBackendRequest } from './staticOfflineBackend';
+
 const SESSION_TOKEN_STORAGE_KEY = 'civicshield_session_token';
+let staticHostDetected = false;
 
 export function getSessionToken(): string {
   try {
@@ -26,14 +29,17 @@ export function clearSessionToken(): void {
   }
 }
 
+function getRequestUrlString(input: RequestInfo | URL): string {
+  return typeof input === 'string'
+    ? input
+    : input instanceof URL
+      ? input.toString()
+      : input.url;
+}
+
 function isSameOriginApiRequest(input: RequestInfo | URL): boolean {
   try {
-    const rawUrl =
-      typeof input === 'string'
-        ? input
-        : input instanceof URL
-          ? input.toString()
-          : input.url;
+    const rawUrl = getRequestUrlString(input);
 
     if (rawUrl.startsWith('/api/')) {
       return true;
@@ -46,15 +52,34 @@ function isSameOriginApiRequest(input: RequestInfo | URL): boolean {
   }
 }
 
+function isStaticOrUnavailableApiResponse(res: Response, pathname: string): boolean {
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (contentType.includes('text/html')) {
+    return true;
+  }
+  if (!pathname.startsWith('/api/attachments/') && !contentType.includes('application/json') && res.status >= 400) {
+    return true;
+  }
+  if ((res.status === 404 || res.status === 405) && !contentType.includes('application/json')) {
+    return true;
+  }
+  return false;
+}
+
 /**
  * Authenticated fetch wrapper that attaches both cookies (`credentials: 'include'`)
  * and `Authorization: Bearer <token>` for same-origin `/api/*` requests without mutating `window.fetch`.
+ *
+ * If hosted on a static CDN without a Node/Express backend (e.g., Netlify) or while offline,
+ * transparently delegates `/api/*` calls to the browser-local relational fallback.
  */
-export function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+export async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   if (!isSameOriginApiRequest(input)) {
     return window.fetch(input, init);
   }
 
+  const rawUrl = getRequestUrlString(input);
+  const parsedUrl = new URL(rawUrl, window.location.origin);
   const token = getSessionToken();
   const mergedHeaders = new Headers(
     input instanceof Request ? input.headers : undefined
@@ -77,5 +102,18 @@ export function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
     credentials: init?.credentials ?? (input instanceof Request ? input.credentials : 'include'),
   };
 
-  return window.fetch(input, nextInit);
+  if (staticHostDetected) {
+    return handleStaticBackendRequest(rawUrl, nextInit);
+  }
+
+  try {
+    const response = await window.fetch(input, nextInit);
+    if (isStaticOrUnavailableApiResponse(response, parsedUrl.pathname)) {
+      staticHostDetected = true;
+      return handleStaticBackendRequest(rawUrl, nextInit);
+    }
+    return response;
+  } catch {
+    return handleStaticBackendRequest(rawUrl, nextInit);
+  }
 }

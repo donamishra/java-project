@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { attachCivicMapLayers } from '../../utils/offlineMapLayer';
 
 interface LocationPickerMapProps {
   latitude: number | null;
@@ -34,10 +35,7 @@ export function LocationPickerMap({
       scrollWheelZoom: false,
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19,
-    }).addTo(map);
+    attachCivicMapLayers(map);
 
     if (latitude !== null && longitude !== null) {
       markerRef.current = L.circleMarker([latitude, longitude], {

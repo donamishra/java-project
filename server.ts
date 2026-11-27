@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import express, { type Request, type Response, type NextFunction } from 'express';
 import cookieParser from 'cookie-parser';
 import path from 'node:path';
-import { createServer as createViteServer } from 'vite';
+import { build as viteBuild, createServer as createViteServer } from 'vite';
 import { db, initializeDatabase } from './server/db.ts';
 import {
   clearSessionCookie,
@@ -774,6 +774,10 @@ app.use('/api/officer', officerRouter);
 app.use('/api/admin', adminRouter);
 
 async function startServer(): Promise<void> {
+  app.all('/api/*', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -782,9 +786,14 @@ async function startServer(): Promise<void> {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+    const distIndex = path.join(distDir, 'index.html');
+    if (!fs.existsSync(distIndex)) {
+      console.log('[CivicShield] Building production frontend bundle into dist/...');
+      await viteBuild();
+    }
     app.use(express.static(distDir));
     app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+      res.sendFile(distIndex);
     });
   }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Menu, ShieldCheck, X } from 'lucide-react';
 import type { AppRoute, AuthUser } from '../types/civic';
+import { PWAInstallButton } from './common/PWAStatusAndInstall';
 
 interface NavbarProps {
   user: AuthUser | null;
@@ -53,8 +54,10 @@ export function Navbar({ user, onNavigate }: NavbarProps) {
           ))}
         </nav>
 
-        {/* Zone 3: Single primary action button + mobile menu trigger */}
+        {/* Zone 3: Install button, single primary action button + mobile menu trigger */}
         <div className="flex items-center gap-3 shrink-0">
+          <PWAInstallButton />
+
           <button
             type="button"
             onClick={() => onNavigate(primaryActionRoute)}

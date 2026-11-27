@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { AlertCircle, CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { apiFetch } from '../utils/authSession';
 
 interface ContactFormState {
   fullName: string;
@@ -44,7 +45,7 @@ export function ContactSection() {
 
     setSubmitting(true);
     try {
-      const response = await fetch('/api/public/contact', {
+      const response = await apiFetch('/api/public/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),

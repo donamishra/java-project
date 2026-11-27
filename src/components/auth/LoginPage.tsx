@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { AlertCircle, ArrowLeft, Eye, EyeOff, LogIn, ShieldCheck } from 'lucide-react';
 import type { AppRoute, AuthUser } from '../../types/civic';
-import { setSessionToken } from '../../utils/authSession';
+import { apiFetch, setSessionToken } from '../../utils/authSession';
 
 interface LoginPageProps {
   onNavigate: (route: AppRoute) => void;
@@ -31,7 +31,7 @@ export function LoginPage({ onNavigate, onAuthSuccess }: LoginPageProps) {
 
     setSubmitting(true);
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await apiFetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { AlertCircle, ArrowLeft, CheckCircle2, KeyRound, ShieldCheck } from 'lucide-react';
 import type { AppRoute } from '../../types/civic';
+import { apiFetch } from '../../utils/authSession';
 
 interface ForgotPasswordPageProps {
   onNavigate: (route: AppRoute) => void;
@@ -29,7 +30,7 @@ export function ForgotPasswordPage({ onNavigate }: ForgotPasswordPageProps) {
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/auth/forgot-password', {
+      const res = await apiFetch('/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: trimmedEmail }),
@@ -68,7 +69,7 @@ export function ForgotPasswordPage({ onNavigate }: ForgotPasswordPageProps) {
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/auth/reset-password', {
+      const res = await apiFetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

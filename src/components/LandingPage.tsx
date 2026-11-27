@@ -16,6 +16,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import type { DepartmentSummary, PublicStats } from '../types/civic';
+import { apiFetch } from '../utils/authSession';
 import { PublicTracker } from './PublicTracker';
 import { ContactSection } from './ContactSection';
 
@@ -173,8 +174,8 @@ export function LandingPage({ onOpenPortalModal }: LandingPageProps) {
     setStatsError(null);
     try {
       const [statsRes, deptRes] = await Promise.all([
-        fetch('/api/public/stats'),
-        fetch('/api/public/departments'),
+        apiFetch('/api/public/stats'),
+        apiFetch('/api/public/departments'),
       ]);
 
       if (!statsRes.ok || !deptRes.ok) {
